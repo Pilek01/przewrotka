@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Przewrotka</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="menu" class="screen">
+    <h1>Przewrotka</h1>
+    <p class="tagline">Przetaczaj kostkę. Znakuj pola. Przejmuj wyższą ścianką.</p>
+    <button id="btn-hotseat">🪑 Hot-seat (1 komputer)</button>
+    <button id="btn-host">🔗 Stwórz pokój online</button>
+    <div id="host-info" class="hidden">
+      <p>Wyślij ten link znajomemu:</p>
+      <div class="linkrow">
+        <input id="room-link" readonly>
+        <button id="btn-copy">Kopiuj</button>
+      </div>
+      <p class="muted">Czekam na przeciwnika…</p>
+    </div>
+    <p id="menu-error" class="error hidden"></p>
+  </div>
+  <div id="game" class="screen hidden">
+    <div id="status"></div>
+    <div id="scorebar">
+      <span id="score-0" class="score p0">0</span>
+      <span id="turns" class="muted"></span>
+      <span id="score-1" class="score p1">0</span>
+    </div>
+    <div id="board-tilt"><div id="board"></div></div>
+  </div>
+  <div id="endscreen" class="screen hidden">
+    <h2 id="end-title"></h2>
+    <p id="end-score"></p>
+    <button id="btn-rematch">Rewanż</button>
+    <button id="btn-menu">Menu</button>
+  </div>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

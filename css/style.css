@@ -1,0 +1,227 @@
+:root {
+  --bg: #14181f;
+  --panel: #1d242e;
+  --cell: #232c38;
+  --cell-edge: #2e3947;
+  --p0: #e8554e;
+  --p0-soft: #5a2826;
+  --p1: #3aa0e8;
+  --p1-soft: #1f3a4e;
+  --text: #e8e4da;
+  --muted: #8a93a0;
+  --cellpx: min(86px, calc((100vw - 92px) / 5));
+  --gap: 8px;
+  --die: calc(var(--cellpx) * 0.76);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 50% -20%, #1b222d 0%, var(--bg) 60%);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+.error { color: var(--p0); }
+
+.screen {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+/* ---------- menu / endscreen ---------- */
+
+h1 {
+  font-size: clamp(34px, 10vw, 56px);
+  letter-spacing: 4px;
+  margin: 48px 0 8px;
+  font-weight: 300;
+  text-transform: uppercase;
+}
+
+.tagline { color: var(--muted); margin-bottom: 40px; }
+
+button {
+  display: inline-block;
+  margin: 8px;
+  padding: 14px 28px;
+  font-size: 17px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--cell-edge);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+button:hover { background: var(--cell); border-color: var(--muted); }
+button:active { transform: scale(.97); }
+
+#menu button { display: block; margin: 14px auto; min-width: 280px; }
+
+.linkrow { display: flex; gap: 8px; justify-content: center; }
+.linkrow input {
+  flex: 1;
+  max-width: 360px;
+  padding: 10px;
+  background: var(--bg);
+  border: 1px solid var(--cell-edge);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+}
+.linkrow button { margin: 0; padding: 10px 18px; }
+
+#endscreen h2 { font-size: 40px; font-weight: 300; margin: 80px 0 8px; }
+#end-score { color: var(--muted); margin-bottom: 32px; }
+
+/* ---------- game screen ---------- */
+
+#game { max-width: none; padding-top: 24px; }
+
+#status {
+  font-size: 22px;
+  height: 30px;
+  margin-bottom: 6px;
+  letter-spacing: 1px;
+  transition: color .2s;
+}
+#status.p0 { color: var(--p0); }
+#status.p1 { color: var(--p1); }
+
+#scorebar {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 28px;
+  margin-bottom: 10px;
+  font-size: 15px;
+}
+.score {
+  font-size: 26px;
+  font-weight: 600;
+  min-width: 48px;
+  padding: 2px 14px;
+  border-radius: 8px;
+  background: var(--panel);
+}
+.score.p0 { color: var(--p0); box-shadow: inset 0 0 0 1px var(--p0-soft); }
+.score.p1 { color: var(--p1); box-shadow: inset 0 0 0 1px var(--p1-soft); }
+
+/* ---------- board ---------- */
+
+#board-tilt {
+  perspective: 1100px;
+  display: flex;
+  justify-content: center;
+  margin-top: -10px;
+}
+
+#board {
+  display: grid;
+  grid-template-columns: repeat(5, var(--cellpx));
+  grid-template-rows: repeat(5, var(--cellpx));
+  gap: var(--gap);
+  transform: rotateX(38deg);
+  transform-style: preserve-3d;
+  position: relative;
+}
+
+.cell {
+  width: var(--cellpx);
+  height: var(--cellpx);
+  background: linear-gradient(160deg, var(--cell) 0%, #1e2631 100%);
+  border: 1px solid var(--cell-edge);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--muted);
+  position: relative;
+  transition: background .25s, box-shadow .2s;
+}
+
+.cell.owned-0 { background: var(--p0-soft); border-color: var(--p0); color: var(--p0); }
+.cell.owned-1 { background: var(--p1-soft); border-color: var(--p1); color: var(--p1); }
+
+.cell.legal {
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--text), inset 0 0 18px rgba(232, 228, 218, .25);
+}
+.cell.legal:hover {
+  box-shadow: inset 0 0 0 2px #fff, inset 0 0 26px rgba(255, 255, 255, .4);
+}
+
+.cell .preview {
+  position: absolute;
+  bottom: 5px;
+  right: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text);
+  opacity: .85;
+  pointer-events: none;
+}
+
+/* ---------- dice ---------- */
+
+.die-wrap {
+  position: absolute;
+  left: calc(var(--dx, 0) * (var(--cellpx) + var(--gap)));
+  top: calc(var(--dy, 0) * (var(--cellpx) + var(--gap)));
+  width: var(--cellpx);
+  height: var(--cellpx);
+  pointer-events: none;
+  transform-style: preserve-3d;
+  /* lift the cube so its bottom face rests on the board plane */
+  transform: translateZ(calc(var(--die) / 2));
+  transition: left .45s ease-in-out, top .45s ease-in-out;
+}
+
+.die {
+  position: absolute;
+  inset: 12%;
+  transform-style: preserve-3d;
+  transition: transform .45s ease-in-out;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 700;
+  border-radius: 14%;
+  border: 1px solid rgba(0, 0, 0, .35);
+  backface-visibility: hidden;
+}
+
+/* obrócona "6" czyta się jak "9" — podkreślenie usuwa dwuznaczność (konwencja z prawdziwych kości) */
+.face-6 { text-decoration: underline; }
+
+.die-wrap.p0 .face {
+  background: linear-gradient(150deg, #f06a60 0%, var(--p0) 45%, #b53b35 100%);
+  color: #fff1ee;
+}
+.die-wrap.p1 .face {
+  background: linear-gradient(150deg, #5cb4f0 0%, var(--p1) 45%, #2674b0 100%);
+  color: #eef7ff;
+}
+
+/* board space: +X east, +Y south (screen down), +Z up off the board.
+   identity orientation: top=1 bottom=6 north=2 south=5 east=3 west=4 */
+.face-1 { transform: translateZ(calc(var(--die) / 2)); }                 /* top */
+.face-6 { transform: rotateX(180deg) translateZ(calc(var(--die) / 2)); } /* bottom */
+.face-2 { transform: rotateX(90deg)  translateZ(calc(var(--die) / 2)); } /* north */
+.face-5 { transform: rotateX(-90deg) translateZ(calc(var(--die) / 2)); } /* south */
+.face-3 { transform: rotateY(90deg)  translateZ(calc(var(--die) / 2)); } /* east */
+.face-4 { transform: rotateY(-90deg) translateZ(calc(var(--die) / 2)); } /* west */
